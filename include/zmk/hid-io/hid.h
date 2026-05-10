@@ -37,6 +37,20 @@
 #define ZMK_HID_REPORT_ID__IO_VOLUME_KNOB 0x05
 #endif // IS_ENABLED(CONFIG_ZMK_HID_IO_VOLUME_KNOB)
 
+#if IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
+#define ZMK_HID_REPORT_ID__IO_DESKHOP CONFIG_ZMK_HID_IO_DESKHOP_REPORT_ID
+
+struct zmk_hid_io_deskhop_report_body {
+    uint8_t magic;
+    uint8_t output;
+} __packed;
+
+struct zmk_hid_io_deskhop_report {
+    uint8_t report_id;
+    struct zmk_hid_io_deskhop_report_body body;
+} __packed;
+#endif // IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
+
 #include <dt-bindings/zmk/hid_usage.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
 
@@ -150,6 +164,19 @@ static const uint8_t zmk_hid_report_desc_alt[] = {
              | ZMK_HID_MAIN_VAL_NO_PREFERRED),
     HID_END_COLLECTION,
 #endif // IS_ENABLED(CONFIG_ZMK_HID_IO_OUTPUT)
+
+#if IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
+    HID_USAGE_PAGE16(0x00, 0xFF),
+    HID_USAGE(0x01),
+    HID_COLLECTION(HID_COLLECTION_APPLICATION),
+    HID_REPORT_ID(ZMK_HID_REPORT_ID__IO_DESKHOP),
+    HID_LOGICAL_MIN8(0x00),
+    HID_LOGICAL_MAX8(0xFF),
+    HID_REPORT_SIZE(0x08),
+    HID_REPORT_COUNT(0x02),
+    HID_FEATURE(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_ABS),
+    HID_END_COLLECTION,
+#endif // IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
 
     // HID_END_COLLECTION,
 };

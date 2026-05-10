@@ -91,6 +91,27 @@ static int set_report_cb(const struct device *dev, struct usb_setup_packet *setu
     }
 
     switch (setup->wValue & HID_GET_REPORT_ID_MASK) {
+#if IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
+    case ZMK_HID_REPORT_ID__IO_DESKHOP: {
+        if (*len != sizeof(struct zmk_hid_io_deskhop_report)) {
+            LOG_ERR("[# hid-io #] DeskHop set report malformed: length=%d", *len);
+            return -EINVAL;
+        }
+        struct zmk_hid_io_deskhop_report *report = (struct zmk_hid_io_deskhop_report *)*data;
+        if (report->body.magic != 0xA5) {
+            LOG_WRN("[# hid-io #] DeskHop sync magic mismatch: 0x%02x", report->body.magic);
+            return -EINVAL;
+        }
+        const uint8_t target_layer = report->body.output == 0
+            ? CONFIG_ZMK_HID_IO_DESKHOP_LAYER_A
+            : CONFIG_ZMK_HID_IO_DESKHOP_LAYER_B;
+        if (zmk_keymap_highest_layer_active() != target_layer) {
+            zmk_keymap_layer_to(target_layer);
+        }
+        LOG_INF("[# hid-io #] DeskHop sync output=%d -> layer=%d", report->body.output, target_layer);
+        break;
+    }
+#endif // IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP)
 #if IS_ENABLED(CONFIG_ZMK_HID_IO_OUTPUT)
     case ZMK_HID_REPORT_ID__IO_OUTPUT:
         if (*len != sizeof(struct zmk_hid_io_output_report)) {
