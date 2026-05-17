@@ -106,7 +106,11 @@ static int set_report_cb(const struct device *dev, struct usb_setup_packet *setu
             ? CONFIG_ZMK_HID_IO_DESKHOP_LAYER_A
             : CONFIG_ZMK_HID_IO_DESKHOP_LAYER_B;
         if (zmk_keymap_highest_layer_active() != target_layer) {
+#if IS_ENABLED(CONFIG_ZMK_HID_IO_DESKHOP_LAYER_TO_NEEDS_LOCKING_ARG)
+            zmk_keymap_layer_to(target_layer, false);
+#else
             zmk_keymap_layer_to(target_layer);
+#endif
         }
         LOG_INF("[# hid-io #] DeskHop sync output=%d -> layer=%d", report->body.output, target_layer);
         break;

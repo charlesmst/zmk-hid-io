@@ -44,6 +44,14 @@ config ZMK_HID_IO_DESKHOP_LAYER_B
     int "Layer index for DeskHop output B (1)"
     default 1
 
+config ZMK_HID_IO_DESKHOP_LAYER_TO_NEEDS_LOCKING_ARG
+    bool "zmk_keymap_layer_to takes a second 'locking' bool argument"
+    default n
+    help
+      Set to y when building against a ZMK fork where zmk_keymap_layer_to
+      has the signature layer_to(layer, locking). Leave n for upstream ZMK
+      where the signature is layer_to(layer).
+
 endif # ZMK_HID_IO_DESKHOP
 
 config ZMK_HID_IO_BLE_JOYSTICK_REPORT_QUEUE_SIZE
