@@ -188,9 +188,21 @@ int zmk_usb_hid_send_volume_knob_report_alt() {
 #endif // IS_ENABLED(CONFIG_ZMK_HID_IO_VOLUME_KNOB)
 
 static int zmk_usb_hid_init_alt(void) {
+    /* device_get_binding() returns NULL for devices not yet marked ready.
+     * On some Zephyr versions HID_1 hasn't passed the is_ready check at
+     * APPLICATION priority 90, so fall back to a raw section walk that
+     * finds the device by name without the readiness gate. */
     hid_dev = device_get_binding("HID_1");
     if (hid_dev == NULL) {
-        LOG_ERR("Unable to locate HID device");
+        STRUCT_SECTION_FOREACH(device, dev) {
+            if (dev->name != NULL && strcmp(dev->name, "HID_1") == 0) {
+                hid_dev = dev;
+                break;
+            }
+        }
+    }
+    if (hid_dev == NULL) {
+        LOG_ERR("[# hid-io #] Unable to locate HID_1 device");
         return -EINVAL;
     }
 
